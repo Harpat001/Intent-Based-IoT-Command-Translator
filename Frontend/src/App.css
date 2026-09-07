@@ -1,0 +1,188 @@
+main {
+  min-height: 100vh;
+}
+
+header {
+  padding: 60px 10%;
+  background: linear-gradient(120deg, #5b2c83, #2c1a48);
+}
+
+header h1 {
+  margin: 8px 0;
+}
+
+header p {
+  color: #d5cedb;
+}
+
+.eyebrow,
+.type {
+  color: #a99ab7;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.container {
+  width: 90%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 30px 0;
+}
+
+.panel {
+  background: #16161a;
+  border: 1px solid #2d2d35;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #444;
+  background: #101015;
+  color: white;
+  resize: vertical;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #7a4fa3;
+}
+
+form > button {
+  margin-top: 12px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #5b2c83;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.examples {
+  margin-top: 20px;
+}
+
+.examples button {
+  margin: 5px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  border: 1px solid #444;
+  background: transparent;
+  color: #ddd;
+  cursor: pointer;
+}
+
+.center {
+  text-align: center;
+  color: #aaa;
+  padding: 30px;
+}
+
+.intent {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid #333;
+}
+
+.intent div {
+  padding: 18px;
+  border-right: 1px solid #333;
+}
+
+.intent span {
+  display: block;
+  color: #999;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+pre {
+  background: #101015;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 10px;
+  color: #d9c5ed;
+}
+
+.devices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.device {
+  padding: 20px;
+  background: #121217;
+  border: 1px solid #303038;
+  border-radius: 10px;
+}
+
+.device h3 {
+  margin-top: 5px;
+}
+
+.bar {
+  height: 7px;
+  background: #292730;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bar div {
+  height: 100%;
+  background: #6c4195;
+  transition: 0.3s;
+}
+
+.history {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 15px;
+  padding: 15px 0;
+  border-top: 1px solid #333;
+}
+
+.history span {
+  color: #999;
+}
+
+.history p {
+  color: #aaa;
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+
+  header {
+    padding: 40px 7%;
+  }
+
+  .container {
+    width: 94%;
+  }
+
+  .devices {
+    grid-template-columns: 1fr;
+  }
+
+  .intent {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .intent div {
+    border-bottom: 1px solid #333;
+  }
+}

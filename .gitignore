@@ -1,0 +1,13 @@
+# Python virtual environment
+Backend/.venv/
+
+# Node.js dependencies
+Frontend/node_modules/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables and API keys
+.env
+.env.*
