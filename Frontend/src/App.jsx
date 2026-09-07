@@ -6,44 +6,44 @@ const initialDevices = [
     id: "living_room_lamp_1",
     name: "Living Room Lamp",
     room: "Living Room",
-    type: "light",
+    type: "Light",
     status: "ON",
-    brightness: 85,
+    value: 85,
   },
   {
     id: "bedroom_light_1",
     name: "Bedroom Light",
     room: "Bedroom",
-    type: "light",
+    type: "Light",
     status: "OFF",
-    brightness: 0,
+    value: 0,
   },
   {
     id: "bedroom_fan_1",
     name: "Bedroom Fan",
     room: "Bedroom",
-    type: "fan",
+    type: "Fan",
     status: "ON",
-    speed: 3,
+    value: 3,
   },
 ];
 
 const suggestions = [
-  "It's too dark for reading here",
+  "It's too dark for reading in here",
   "Turn off the bedroom light",
-  "Turn on the fan",
+  "Turn on the bedroom fan",
 ];
 
 function App() {
-  const [command, setCommand] = useState("");
   const [devices, setDevices] = useState(initialDevices);
+  const [command, setCommand] = useState("");
   const [result, setResult] = useState(null);
   const [processing, setProcessing] = useState(false);
-  const [showJson, setShowJson] = useState(true);
+  const [showJson, setShowJson] = useState(false);
 
   const updateDevice = (id, changes) => {
-    setDevices((currentDevices) =>
-      currentDevices.map((device) =>
+    setDevices((current) =>
+      current.map((device) =>
         device.id === id
           ? { ...device, ...changes }
           : device
@@ -51,7 +51,7 @@ function App() {
     );
   };
 
-  const processCommand = (text) => {
+  const interpretCommand = (text) => {
     const input = text.toLowerCase();
 
     if (
@@ -61,13 +61,15 @@ function App() {
     ) {
       updateDevice("living_room_lamp_1", {
         status: "ON",
-        brightness: 85,
+        value: 85,
       });
 
       return {
         device: "Living Room Lamp",
         action: "Set Brightness",
         value: "85%",
+        message:
+          "The system identified a lighting requirement and increased the lamp brightness.",
         json: {
           device_id: "living_room_lamp_1",
           action: "set_brightness",
@@ -83,13 +85,15 @@ function App() {
     ) {
       updateDevice("bedroom_light_1", {
         status: "OFF",
-        brightness: 0,
+        value: 0,
       });
 
       return {
         device: "Bedroom Light",
         action: "Turn Off",
         value: "OFF",
+        message:
+          "The system identified the bedroom light and prepared an OFF command.",
         json: {
           device_id: "bedroom_light_1",
           action: "turn_off",
@@ -98,37 +102,18 @@ function App() {
       };
     }
 
-    if (
-      input.includes("fan") &&
-      input.includes("off")
-    ) {
-      updateDevice("bedroom_fan_1", {
-        status: "OFF",
-        speed: 0,
-      });
-
-      return {
-        device: "Bedroom Fan",
-        action: "Turn Off",
-        value: "OFF",
-        json: {
-          device_id: "bedroom_fan_1",
-          action: "turn_off",
-          value: 0,
-        },
-      };
-    }
-
     if (input.includes("fan")) {
       updateDevice("bedroom_fan_1", {
         status: "ON",
-        speed: 3,
+        value: 3,
       });
 
       return {
         device: "Bedroom Fan",
         action: "Set Speed",
         value: "Level 3",
+        message:
+          "The system identified the fan command and selected the configured operating level.",
         json: {
           device_id: "bedroom_fan_1",
           action: "set_speed",
@@ -139,13 +124,15 @@ function App() {
 
     updateDevice("living_room_lamp_1", {
       status: "ON",
-      brightness: 60,
+      value: 60,
     });
 
     return {
       device: "Living Room Lamp",
       action: "Set Brightness",
       value: "60%",
+      message:
+        "The command was interpreted as a lighting adjustment.",
       json: {
         device_id: "living_room_lamp_1",
         action: "set_brightness",
@@ -159,591 +146,727 @@ function App() {
 
     if (!command.trim() || processing) return;
 
-    const userCommand = command.trim();
-
     setProcessing(true);
     setResult(null);
 
     setTimeout(() => {
-      const output = processCommand(userCommand);
+      const output = interpretCommand(command.trim());
 
       setResult(output);
       setProcessing(false);
     }, 700);
   };
 
+  const scrollToSection = (id) => {
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="app">
 
-      {/* SIDEBAR */}
+      <header className="navbar">
+        <div className="nav-container">
 
-      <aside className="sidebar">
-
-        <div className="logo">
-          <div className="logo-name">IOT</div>
-
-          <div className="logo-subtitle">
-            SMART HOME
-          </div>
-
-          <p>
-            Intent Intelligence
-            <br />
-            for Smarter Living
-          </p>
-        </div>
-
-
-        <nav className="sidebar-nav">
-
-          <a href="#overview" className="active">
-            Overview
-          </a>
-
-          <a href="#command">
-            Command
-          </a>
-
-          <a href="#devices">
-            Devices
-          </a>
-
-          <a href="#architecture">
-            Architecture
-          </a>
-
-        </nav>
-
-
-        <div className="sidebar-status">
-
-          <div className="status-title">
-            SYSTEM STATUS
-          </div>
-
-          <p>
-            <span className="status-dot online"></span>
-            Backend Online
-          </p>
-
-          <p>
-            <span className="status-dot online"></span>
-            MQTT Ready
-          </p>
-
-        </div>
-
-
-        <div className="project-info">
-          <strong>
-            Intent-Based
-            <br />
-            IoT Command Translator
-          </strong>
-
-          <p>Minor Project &nbsp; | &nbsp; Sem 7</p>
-        </div>
-
-      </aside>
-
-
-      {/* MAIN */}
-
-      <main className="main-content">
-
-        {/* HEADER */}
-
-        <header className="topbar">
-
-          <div>
-            <h2>
-              Intent-Based IoT Command Translator
-            </h2>
-
-            <p>
-              Transforming natural language into IoT actions
-            </p>
-          </div>
-
-          <div className="system-online">
-            <span></span>
-            System Online
-          </div>
-
-        </header>
-
-
-        {/* OVERVIEW */}
-
-        <section
-          className="command-section"
-          id="overview"
-        >
-
-          <div className="command-heading">
-
-            <div>
-              <h1>
-                Natural language control for your connected home.
-              </h1>
-
-              <p>
-                Tell IoT what you need, and it will understand
-                and control your devices.
-              </p>
-            </div>
-
-            <div className="hero-note">
-              A smarter home.
-              <br />
-              A simpler you.
-            </div>
-
-          </div>
-
-
-          <form
-            className="command-form"
-            id="command"
-            onSubmit={handleCommand}
+          <button
+            className="brand"
+            onClick={() => scrollToSection("home")}
           >
+            <span className="brand-mark">IoT</span>
 
-            <input
-              type="text"
-              value={command}
-              onChange={(event) =>
-                setCommand(event.target.value)
-              }
-              placeholder="e.g. It's too dark for reading in here..."
-            />
+            <span className="brand-text">
+              <strong>Home</strong>
+              <small>Intent Control</small>
+            </span>
+          </button>
 
-            <button
-              type="submit"
-              disabled={processing}
-            >
-              {processing
-                ? "Processing..."
-                : "Send Command"}
+          <nav className="nav-links">
+            <button onClick={() => scrollToSection("home")}>
+              Home
             </button>
 
-          </form>
+            <button onClick={() => scrollToSection("devices")}>
+              Devices
+            </button>
 
+            <button onClick={() => scrollToSection("how-it-works")}>
+              How it works
+            </button>
+          </nav>
 
-          <div className="suggestions">
-
-            <span>Try:</span>
-
-            {suggestions.map((suggestion) => (
-
-              <button
-                type="button"
-                key={suggestion}
-                onClick={() =>
-                  setCommand(suggestion)
-                }
-              >
-                {suggestion}
-              </button>
-
-            ))}
-
+          <div className="connection-status">
+            <span></span>
+            System online
           </div>
 
+        </div>
+      </header>
+
+
+      <main>
+
+        {/* HERO */}
+
+        <section
+          className="hero"
+          id="home"
+        >
+          <div className="container">
+
+            <div className="hero-content">
+
+              <div className="eyebrow">
+                SMART HOME CONTROL
+              </div>
+
+              <h1>
+                Your home,
+                <br />
+                understood naturally.
+              </h1>
+
+              <p className="hero-description">
+                Tell your connected home what you need.
+                The system interprets your intent and prepares
+                a structured MQTT command for your devices.
+              </p>
+
+
+              <form
+                className="command-box"
+                onSubmit={handleCommand}
+              >
+
+                <div className="command-label">
+                  Try a natural language command
+                </div>
+
+                <div className="command-input-row">
+
+                  <input
+                    value={command}
+                    onChange={(event) =>
+                      setCommand(event.target.value)
+                    }
+                    placeholder="It's too dark for reading in here..."
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={processing}
+                  >
+                    {processing
+                      ? "Understanding..."
+                      : "Send"}
+                  </button>
+
+                </div>
+
+              </form>
+
+
+              <div className="suggestion-row">
+
+                <span>Examples</span>
+
+                {suggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    onClick={() =>
+                      setCommand(suggestion)
+                    }
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+
+              </div>
+
+            </div>
+
+          </div>
         </section>
 
 
-        {/* DASHBOARD */}
+        {/* STATUS */}
 
-        <section className="dashboard-grid">
+        <section className="status-section">
+          <div className="container">
 
+            <div className="section-intro">
 
-          {/* DEVICES */}
+              <div>
+                <span className="eyebrow">
+                  HOME STATUS
+                </span>
 
-          <div
-            className="panel devices-panel"
-            id="devices"
-          >
-
-            <div className="panel-heading">
-              <h2>Connected Devices</h2>
+                <h2>
+                  Everything connected.
+                </h2>
+              </div>
 
               <p>
-                Your smart home devices (emulated)
+                A simplified view of the current
+                smart home environment.
               </p>
+
             </div>
 
 
-            <div className="device-list">
+            <div className="status-grid">
 
-              {devices.map((device) => (
+              <div className="status-card">
 
-                <article
-                  className="device-card"
-                  key={device.id}
-                >
+                <span className="status-number">
+                  {devices.length}
+                </span>
 
-                  <div className="device-top">
+                <div>
+                  <strong>
+                    Connected devices
+                  </strong>
 
-                    <div className="device-icon">
-                      {device.type === "fan"
-                        ? "FAN"
-                        : "LIGHT"}
-                    </div>
+                  <p>
+                    Available in the emulator
+                  </p>
+                </div>
 
-                    <div className="device-name">
-
-                      <h3>{device.name}</h3>
-
-                      <p>{device.room}</p>
-
-                    </div>
-
-                    <span
-                      className={`device-status ${
-                        device.status === "ON"
-                          ? "on"
-                          : "off"
-                      }`}
-                    >
-                      {device.status}
-                    </span>
-
-                  </div>
+              </div>
 
 
-                  {device.type === "light" && (
+              <div className="status-card">
 
-                    <div className="device-control">
+                <span className="status-indicator online"></span>
 
-                      <div>
-                        <span>Brightness</span>
+                <div>
+                  <strong>
+                    MQTT connected
+                  </strong>
 
-                        <strong>
-                          {device.brightness}%
-                        </strong>
-                      </div>
+                  <p>
+                    Mosquitto communication path
+                  </p>
+                </div>
 
-                      <div className="progress-bar">
-
-                        <div
-                          style={{
-                            width:
-                              `${device.brightness}%`,
-                          }}
-                        ></div>
-
-                      </div>
-
-                    </div>
-
-                  )}
+              </div>
 
 
-                  {device.type === "fan" && (
+              <div className="status-card">
 
-                    <div className="device-control">
+                <span className="status-indicator active"></span>
 
-                      <div>
-                        <span>Speed</span>
+                <div>
+                  <strong>
+                    Intent translator
+                  </strong>
 
-                        <strong>
-                          {device.status === "ON"
-                            ? `Level ${device.speed}`
-                            : "Stopped"}
-                        </strong>
-                      </div>
+                  <p>
+                    Ready to process commands
+                  </p>
+                </div>
 
-                      <div className="fan-level">
-
-                        {[1, 2, 3, 4].map((level) => (
-
-                          <span
-                            key={level}
-                            className={
-                              level <= device.speed &&
-                              device.status === "ON"
-                                ? "filled"
-                                : ""
-                            }
-                          ></span>
-
-                        ))}
-
-                      </div>
-
-                    </div>
-
-                  )}
-
-                </article>
-
-              ))}
+              </div>
 
             </div>
 
           </div>
+        </section>
 
 
-          {/* INTERPRETATION */}
+        {/* DEVICES */}
 
-          <div className="panel interpretation-panel">
+        <section
+          className="devices-section"
+          id="devices"
+        >
+          <div className="container">
 
-            <div className="panel-heading">
+            <div className="section-heading">
 
-              <h2>
-                Command Interpretation
-              </h2>
+              <div>
+                <span className="eyebrow">
+                  YOUR HOME
+                </span>
+
+                <h2>
+                  Devices by room.
+                </h2>
+              </div>
 
               <p>
-                IoT's understanding of your request
+                Current device states are shown here.
+                These values are currently controlled
+                by the frontend emulator.
               </p>
 
             </div>
 
 
-            {!result && !processing && (
+            {/* LIVING ROOM */}
 
-              <div className="empty-state">
+            <div className="room-section">
 
-                <div className="ai-circle">
-                  AI
-                </div>
+              <div className="room-header">
 
                 <h3>
-                  Waiting for your command
+                  Living Room
                 </h3>
 
+                <span>
+                  1 device
+                </span>
+
+              </div>
+
+
+              <div className="device-grid">
+
+                {devices
+                  .filter(
+                    (device) =>
+                      device.room === "Living Room"
+                  )
+                  .map((device) => (
+
+                    <DeviceCard
+                      key={device.id}
+                      device={device}
+                    />
+
+                  ))}
+
+              </div>
+
+            </div>
+
+
+            {/* BEDROOM */}
+
+            <div className="room-section">
+
+              <div className="room-header">
+
+                <h3>
+                  Bedroom
+                </h3>
+
+                <span>
+                  2 devices
+                </span>
+
+              </div>
+
+
+              <div className="device-grid">
+
+                {devices
+                  .filter(
+                    (device) =>
+                      device.room === "Bedroom"
+                  )
+                  .map((device) => (
+
+                    <DeviceCard
+                      key={device.id}
+                      device={device}
+                    />
+
+                  ))}
+
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+
+        {/* RESULT */}
+
+        <section className="result-section">
+          <div className="container">
+
+            <div className="result-layout">
+
+              <div className="result-intro">
+
+                <span className="eyebrow">
+                  COMMAND RESULT
+                </span>
+
+                <h2>
+                  From intent
+                  <br />
+                  to instruction.
+                </h2>
+
                 <p>
-                  Send a natural language request to see
-                  how the system interprets it.
+                  This area shows how a natural language
+                  request is translated into a structured
+                  command before MQTT dispatch.
                 </p>
 
               </div>
 
-            )}
+
+              <div className="result-card">
+
+                {!result && !processing && (
+
+                  <div className="result-empty">
 
 
-            {processing && (
 
-              <div className="empty-state">
+                    <h2>
+                      Waiting for a command
+                    </h2>
 
-                <div className="loader"></div>
+                    <p>
+                      Enter a request above to see
+                      the interpreted device action.
+                    </p>
 
-                <h3>
-                  Processing command
-                </h3>
+                  </div>
 
-                <p>
-                  Analysing intent and preparing
-                  a structured command.
-                </p>
-
-              </div>
-
-            )}
+                )}
 
 
-            {result && !processing && (
+                {processing && (
 
-              <div className="interpretation-result">
+                  <div className="result-empty">
 
-                <div className="result-info">
+                    <div className="processing-ring"></div>
 
-                  <span>Target Device</span>
+                    <h3>
+                      Processing request
+                    </h3>
 
-                  <strong>{result.device}</strong>
+                    <p>
+                      Interpreting intent and preparing
+                      the structured command.
+                    </p>
 
-                </div>
+                  </div>
 
-
-                <div className="result-info">
-
-                  <span>Action</span>
-
-                  <strong>{result.action}</strong>
-
-                </div>
+                )}
 
 
-                <div className="result-info">
+                {result && !processing && (
 
-                  <span>Value</span>
+                  <div className="result-content">
 
-                  <strong>{result.value}</strong>
-
-                </div>
-
-
-                <div className="validation-list">
-
-                  <p>✓ Intent understood</p>
-                  <p>✓ Command validated</p>
-                  <p>✓ Ready for MQTT dispatch</p>
-
-                </div>
+                    <div className="result-success">
+                      Command understood
+                    </div>
 
 
-                <button
-                  className="payload-button"
-                  onClick={() =>
-                    setShowJson(!showJson)
-                  }
-                >
-                  {showJson
-                    ? "Hide Technical Payload"
-                    : "View Technical Payload"}
-                </button>
+                    <div className="result-row">
+
+                      <span>
+                        Target device
+                      </span>
+
+                      <strong>
+                        {result.device}
+                      </strong>
+
+                    </div>
 
 
-                {showJson && (
+                    <div className="result-row">
 
-                  <pre>
-                    {JSON.stringify(
-                      result.json,
-                      null,
-                      2
+                      <span>
+                        Action
+                      </span>
+
+                      <strong>
+                        {result.action}
+                      </strong>
+
+                    </div>
+
+
+                    <div className="result-row">
+
+                      <span>
+                        Value
+                      </span>
+
+                      <strong>
+                        {result.value}
+                      </strong>
+
+                    </div>
+
+
+                    <p className="result-message">
+                      {result.message}
+                    </p>
+
+
+                    <div className="mqtt-ready">
+                      <span></span>
+                      Ready for MQTT dispatch
+                    </div>
+
+
+                    <button
+                      className="json-toggle"
+                      onClick={() =>
+                        setShowJson(!showJson)
+                      }
+                    >
+                      {showJson
+                        ? "Hide technical payload"
+                        : "View technical payload"}
+                    </button>
+
+
+                    {showJson && (
+
+                      <pre>
+                        {JSON.stringify(
+                          result.json,
+                          null,
+                          2
+                        )}
+                      </pre>
+
                     )}
-                  </pre>
+
+                  </div>
 
                 )}
 
               </div>
 
-            )}
+            </div>
 
           </div>
+        </section>
 
 
-          {/* ARCHITECTURE */}
+        {/* ARCHITECTURE */}
 
-          <div
-            className="panel architecture-panel"
-            id="architecture"
-          >
+        <section
+          className="architecture-section"
+          id="how-it-works"
+        >
+          <div className="container">
 
-            <div className="panel-heading">
+            <div className="architecture-heading">
+
+              <span className="eyebrow">
+                HOW IT WORKS
+              </span>
 
               <h2>
-                System Architecture
+                A simple path from
+                <br />
+                human intent to action.
               </h2>
-
-              <p>
-                From natural language to smart device
-              </p>
 
             </div>
 
 
             <div className="architecture-flow">
 
-              <div className="architecture-step">
+              <ArchitectureStep
+                number="01"
+                title="Natural language"
+                text="The user describes what they want."
+              />
 
-                <span>01</span>
+              <ArchitectureStep
+                number="02"
+                title="Intent processing"
+                text="LangChain provides context and structured prompting."
+              />
 
-                <div>
+              <ArchitectureStep
+                number="03"
+                title="Gemini API"
+                text="The language model interprets the command."
+              />
 
-                  <strong>
-                    User Command
-                  </strong>
+              <ArchitectureStep
+                number="04"
+                title="Validated JSON"
+                text="The backend checks the structured output."
+              />
 
-                  <p>
-                    Natural language input
-                  </p>
+              <ArchitectureStep
+                number="05"
+                title="MQTT"
+                text="The command is published through Mosquitto."
+              />
 
-                </div>
-
-              </div>
-
-
-              <div className="architecture-step">
-
-                <span>02</span>
-
-                <div>
-
-                  <strong>
-                    Intent Processing
-                  </strong>
-
-                  <p>
-                    LangChain + Gemini
-                  </p>
-
-                </div>
-
-              </div>
-
-
-              <div className="architecture-step">
-
-                <span>03</span>
-
-                <div>
-
-                  <strong>
-                    Structured Command
-                  </strong>
-
-                  <p>
-                    Validated JSON
-                  </p>
-
-                </div>
-
-              </div>
-
-
-              <div className="architecture-step">
-
-                <span>04</span>
-
-                <div>
-
-                  <strong>
-                    IoT Protocol
-                  </strong>
-
-                  <p>
-                    MQTT
-                  </p>
-
-                </div>
-
-              </div>
-
-
-              <div className="architecture-step">
-
-                <span>05</span>
-
-                <div>
-
-                  <strong>
-                    Smart Device
-                  </strong>
-
-                  <p>
-                    Home Device Emulator
-                  </p>
-
-                </div>
-
-              </div>
+              <ArchitectureStep
+                number="06"
+                title="Device emulator"
+                text="The simulated smart device updates its state."
+              />
 
             </div>
 
 
-            <div className="architecture-footer">
-              Bridging human intent with the Internet of Things.
+            <div className="architecture-note">
+
+              <span>Project scope</span>
+
+              <p>
+                Current implementation focuses on
+                natural language interpretation,
+                structured JSON generation and MQTT-based
+                smart home device control.
+              </p>
+
             </div>
 
           </div>
-
         </section>
 
       </main>
 
+
+      <footer className="footer">
+
+        <div className="container footer-content">
+
+          <div>
+            <strong>
+              IoT Home
+            </strong>
+
+            <p>
+              Intent-Based IoT Command Translator
+            </p>
+          </div>
+
+          <span>
+            Minor Project · Semester 7
+          </span>
+
+        </div>
+
+      </footer>
+
     </div>
+  );
+}
+
+
+/* DEVICE CARD */
+
+function DeviceCard({ device }) {
+  const isOn = device.status === "ON";
+
+  return (
+    <article className="device-card">
+
+      <div className="device-card-top">
+
+        <div className="device-type">
+          {device.type}
+        </div>
+
+        <span
+          className={`device-state ${isOn ? "state-on" : "state-off"
+            }`}
+        >
+          {device.status}
+        </span>
+
+      </div>
+
+
+      <h4>
+        {device.name}
+      </h4>
+
+
+      <p>
+        {device.type === "Light"
+          ? isOn
+            ? `${device.value}% brightness`
+            : "Currently turned off"
+          : isOn
+            ? `Speed level ${device.value}`
+            : "Currently turned off"}
+      </p>
+
+
+      <div className="device-visual">
+
+        {device.type === "Light" ? (
+
+          <div className="brightness-control">
+
+            <div
+              className="brightness-fill"
+              style={{
+                width:
+                  isOn
+                    ? `${device.value}%`
+                    : "0%",
+              }}
+            ></div>
+
+          </div>
+
+        ) : (
+
+          <div className="fan-levels">
+
+            {[1, 2, 3, 4].map((level) => (
+
+              <span
+                key={level}
+                className={
+                  isOn &&
+                    level <= device.value
+                    ? "fan-active"
+                    : ""
+                }
+              ></span>
+
+            ))}
+
+          </div>
+
+        )}
+
+      </div>
+
+    </article>
+  );
+}
+
+
+/* ARCHITECTURE STEP */
+
+function ArchitectureStep({
+  number,
+  title,
+  text,
+}) {
+  return (
+    <article className="architecture-step">
+
+      <span className="step-number">
+        {number}
+      </span>
+
+      <h3>
+        {title}
+      </h3>
+
+      <p>
+        {text}
+      </p>
+
+    </article>
   );
 }
 
