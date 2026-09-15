@@ -51,97 +51,7 @@ function App() {
     );
   };
 
-  const interpretCommand = (text) => {
-    const input = text.toLowerCase();
-
-    if (
-      input.includes("dark") ||
-      input.includes("reading") ||
-      input.includes("bright")
-    ) {
-      updateDevice("living_room_lamp_1", {
-        status: "ON",
-        value: 85,
-      });
-
-      return {
-        device: "Living Room Lamp",
-        action: "Set Brightness",
-        value: "85%",
-        message:
-          "The system identified a lighting requirement and increased the lamp brightness.",
-        json: {
-          device_id: "living_room_lamp_1",
-          action: "set_brightness",
-          value: 85,
-        },
-      };
-    }
-
-    if (
-      input.includes("bedroom") &&
-      input.includes("light") &&
-      input.includes("off")
-    ) {
-      updateDevice("bedroom_light_1", {
-        status: "OFF",
-        value: 0,
-      });
-
-      return {
-        device: "Bedroom Light",
-        action: "Turn Off",
-        value: "OFF",
-        message:
-          "The system identified the bedroom light and prepared an OFF command.",
-        json: {
-          device_id: "bedroom_light_1",
-          action: "turn_off",
-          value: null,
-        },
-      };
-    }
-
-    if (input.includes("fan")) {
-      updateDevice("bedroom_fan_1", {
-        status: "ON",
-        value: 3,
-      });
-
-      return {
-        device: "Bedroom Fan",
-        action: "Set Speed",
-        value: "Level 3",
-        message:
-          "The system identified the fan command and selected the configured operating level.",
-        json: {
-          device_id: "bedroom_fan_1",
-          action: "set_speed",
-          value: 3,
-        },
-      };
-    }
-
-    updateDevice("living_room_lamp_1", {
-      status: "ON",
-      value: 60,
-    });
-
-    return {
-      device: "Living Room Lamp",
-      action: "Set Brightness",
-      value: "60%",
-      message:
-        "The command was interpreted as a lighting adjustment.",
-      json: {
-        device_id: "living_room_lamp_1",
-        action: "set_brightness",
-        value: 60,
-      },
-    };
-  };
-
-  const handleCommand = (event) => {
+  const handleCommand = async (event) => {
     event.preventDefault();
 
     if (!command.trim() || processing) return;
@@ -149,12 +59,68 @@ function App() {
     setProcessing(true);
     setResult(null);
 
-    setTimeout(() => {
-      const output = interpretCommand(command.trim());
+    try {
+      const response = await fetch("http://127.0.0.1:5000/interpret", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          command: command.trim(),
+        }),
+      });
 
-      setResult(output);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Backend request failed");
+      }
+
+      setResult(data);
+
+      const { device_id, action, value } = data.json;
+
+      if (action === "set_brightness") {
+        updateDevice(device_id, {
+          status: "ON",
+          value: value,
+        });
+      }
+
+      if (action === "set_speed") {
+        updateDevice(device_id, {
+          status: "ON",
+          value: value,
+        });
+      }
+
+      if (action === "turn_off") {
+        updateDevice(device_id, {
+          status: "OFF",
+          value: 0,
+        });
+      }
+
+      if (action === "turn_on") {
+        updateDevice(device_id, {
+          status: "ON",
+          value: value,
+        });
+      }
+
+    } catch (error) {
+      console.error("Backend request failed:", error);
+
+      setResult({
+        device: "",
+        action: "",
+        value: "",
+        message: error.message,
+        json: null,
+      });
+    } finally {
       setProcessing(false);
-    }, 700);
+    }
   };
 
   const scrollToSection = (id) => {
