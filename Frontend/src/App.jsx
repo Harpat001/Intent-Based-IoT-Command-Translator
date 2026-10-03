@@ -3,7 +3,7 @@ import "./App.css";
 
 const initialDevices = [
   {
-    id: "living_room_lamp_1",
+    id: "living_room_floor_lamp_1",
     name: "Living Room Lamp",
     room: "Living Room",
     type: "Light",
@@ -11,7 +11,7 @@ const initialDevices = [
     value: 85,
   },
   {
-    id: "bedroom_light_1",
+    id: "bedroom_ceiling_light_1",
     name: "Bedroom Light",
     room: "Bedroom",
     type: "Light",
@@ -30,7 +30,8 @@ const initialDevices = [
 
 const suggestions = [
   "It's too dark for reading in here",
-  "Turn off the bedroom light",
+  "Turn off the living room floor lamp",
+  "Turn on the bedroom ceiling light",
   "Turn on the bedroom fan",
 ];
 
@@ -76,36 +77,52 @@ function App() {
         throw new Error(data.error || "Backend request failed");
       }
 
-      setResult(data);
-
-      const { device_id, action, value } = data.json;
-
-      if (action === "set_brightness") {
-        updateDevice(device_id, {
-          status: "ON",
-          value: value,
+      // The backend needs more information from the user.
+      if (data.status === "needs_clarification") {
+        setResult({
+          device: "",
+          action: "",
+          value: "",
+          message: data.message,
+          json: data.json,
         });
+
+        return;
       }
 
-      if (action === "set_speed") {
-        updateDevice(device_id, {
-          status: "ON",
-          value: value,
-        });
-      }
+      // The backend has produced a complete IoT command.
+      if (data.status === "complete") {
+        setResult(data);
 
-      if (action === "turn_off") {
-        updateDevice(device_id, {
-          status: "OFF",
-          value: 0,
-        });
-      }
+        const { device_id, action, value } = data.json.command;
 
-      if (action === "turn_on") {
-        updateDevice(device_id, {
-          status: "ON",
-          value: value,
-        });
+        if (action === "set_brightness") {
+          updateDevice(device_id, {
+            status: "ON",
+            value: value,
+          });
+        }
+
+        if (action === "set_speed") {
+          updateDevice(device_id, {
+            status: "ON",
+            value: value,
+          });
+        }
+
+        if (action === "turn_off") {
+          updateDevice(device_id, {
+            status: "OFF",
+            value: 0,
+          });
+        }
+
+        if (action === "turn_on") {
+          updateDevice(device_id, {
+            status: "ON",
+            value: value,
+          });
+        }
       }
 
     } catch (error) {

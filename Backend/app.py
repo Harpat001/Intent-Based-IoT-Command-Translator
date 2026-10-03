@@ -3,6 +3,7 @@ from flask_cors import CORS
 
 from services.ai_service import interpret_command
 
+
 app = Flask(__name__)
 CORS(app)
 
@@ -28,10 +29,18 @@ def interpret():
     try:
         result = interpret_command(command)
 
+        if result.status == "needs_clarification":
+            return jsonify({
+                "status": "needs_clarification",
+                "message": result.clarification,
+                "json": result.model_dump()
+            })
+
         return jsonify({
-            "device": result.device_id,
-            "action": result.action,
-            "value": result.value,
+            "status": "complete",
+            "device": result.command.device_id,
+            "action": result.command.action,
+            "value": result.command.value,
             "message": "The command was interpreted successfully.",
             "json": result.model_dump()
         })

@@ -1,0 +1,10 @@
+prefix=/home/harpal/Desktop/PDEU/Sem-7/Minor Project/Backend/mqtt/mosquitto
+exec_prefix=${prefix}
+includedir=${prefix}/include
+libdir=${exec_prefix}/lib
+
+Name: mosquitto
+Description: mosquitto MQTT library (C bindings)
+Version: 2.1.2
+Cflags: -I${includedir}
+Libs: -L${libdir} -lmosquitto
