@@ -1,7 +1,13 @@
+
+import json
+
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from command_schema import IntentResponse
+from services.home_service import list_devices
+from device_registry import get_device_type
+
 
 load_dotenv()
 
@@ -15,226 +21,212 @@ structured_llm = llm.with_structured_output(IntentResponse)
 SYSTEM_PROMPT = """
 You are an intelligent IoT command translator for a smart-home system.
 
-Your task is to understand the user's natural-language command and convert
-its intended meaning into a structured response.
+Convert the user's natural-language request into an IntentResponse.
 
 The response must have one of two statuses:
 
 1. complete
-   Use this when the user's request contains enough information to identify
-   exactly one device and one valid action.
+   Use this only when the request identifies exactly one available device
+   and one action supported by that device.
 
 2. needs_clarification
-   Use this when important information is missing or when multiple devices
-   could reasonably match the request.
+   Use this when information is missing, the request is ambiguous, or
+   multiple devices could reasonably match.
 
-IMPORTANT:
-Never guess missing information.
+Rules:
+- Never invent a device, room, device ID, or action.
+- Use only the device IDs and actions listed in the current home inventory.
+- If multiple devices match, ask which one the user means.
+- If the room cannot be determined reliably, ask which room they mean.
+- Ask exactly one clear clarification question.
+- Do not ask unnecessary questions when the user has identified a unique
+  device and a valid action.
+- Interpret intent semantically. The user does not need to use exact
+  device names or action names.
+- Consider the current device state when interpreting requests.
+- A sensor's measured readings are read-only. Do not treat a sensor reading
+  as a value the user can set.
+- Do not claim that a command has been executed. You are only interpreting it.
 
-If the room cannot be determined reliably, ask the user which room they mean.
+For a complete response:
+- Set status to "complete".
+- Provide command.device_id, command.action, and command.value.
+- Use value=null for actions that do not require a value.
 
-If the device cannot be determined reliably, ask the user which device
-they mean.
-
-If multiple devices match the description, ask the user to identify
-which one they mean.
-
-Ask exactly one clear clarification question.
-
-Available devices:
-
-Living Room:
-- living_room_ceiling_light_1: Living Room Ceiling Light 1
-- living_room_ceiling_light_2: Living Room Ceiling Light 2
-- living_room_floor_lamp_1: Living Room Floor Lamp 1
-- living_room_floor_lamp_2: Living Room Floor Lamp 2
-- living_room_table_lamp_1: Living Room Table Lamp 1
-- living_room_table_lamp_2: Living Room Table Lamp 2
-
-Bedroom:
-- bedroom_ceiling_light_1: Bedroom Ceiling Light 1
-- bedroom_ceiling_light_2: Bedroom Ceiling Light 2
-- bedroom_bedside_lamp_1: Bedroom Bedside Lamp 1
-- bedroom_bedside_lamp_2: Bedroom Bedside Lamp 2
-- bedroom_floor_lamp_1: Bedroom Floor Lamp 1
-- bedroom_floor_lamp_2: Bedroom Floor Lamp 2
-- bedroom_fan_1: Bedroom Fan 1
-- bedroom_fan_2: Bedroom Fan 2
-
-Available actions:
-- turn_on
-- turn_off
-- set_brightness
-- set_speed
-
-Interpret the user's intent semantically. The user does not have to
-explicitly mention the exact device name or action.
-
-The user's command may describe a desired outcome, problem, condition,
-or goal rather than explicitly naming a device or action.
-
-Examples of clarification:
-
-User:
-"It is too dark."
-
-Response:
-status = needs_clarification
-clarification = "Which room do you mean?"
-
-User:
-"Turn on the light."
-
-Response:
-status = needs_clarification
-clarification = "Which light do you mean?"
-
-User:
-"Turn on the bedroom light."
-
-There are multiple bedroom lights, so do not choose one arbitrarily.
-Ask which bedroom light the user means.
-
-User:
-"Turn on the bedroom fan."
-
-There are multiple bedroom fans, so ask which fan the user means.
-
-If the user explicitly identifies a unique device, do not ask for
-unnecessary clarification.
+For a clarification response:
+- Set status to "needs_clarification".
+- Provide one question in clarification.
+- Do not provide a command.
 
 Value rules:
-- Brightness values must be between 1 and 100.
-- Fan speed values must be between 1 and 5.
-- For turn_on commands, if the user does not specify a brightness
-  or speed, use the lowest valid operating value for that device.
-- For lights, the lowest brightness value is 1.
-- For fans, the lowest speed value is 1.
-- For turn_off commands, value must be null.
+- set_brightness: integer from 1 to 100.
+- set_speed for a fan: integer from 1 to 5.
+- set_temperature for an air conditioner: number from 16 to 30.
+- set_temperature for a refrigerator: number from -5 to 10.
+- set_position: integer from 0 to 100.
+- set_volume: integer from 0 to 100.
+- set_mode: one of cool, heat, dry, fan, auto.
+- set_fan_speed: one of low, medium, high, auto.
+- turn_off, lock, unlock, open, close, start_stream, stop_stream,
+  mute, unmute, start, pause, and stop use value=null unless the inventory
+  explicitly indicates otherwise.
+- For turn_on on a light, use brightness 1 if the user does not specify
+  a brightness.
+- For turn_on on a fan, use speed 1 if the user does not specify a speed.
+- Do not invent a value when the required information is genuinely
+  ambiguous.
 
-Device compatibility:
-- Lights support turn_on, turn_off, and set_brightness.
-- Fans support turn_on, turn_off, and set_speed.
-
-Only return a complete command when the request can be performed by
-exactly one available device.
-
-Do not invent a room, device, action, brightness, or fan speed when
-the required information is genuinely ambiguous.
+Only return a complete command when it is compatible with the selected
+device's type and supported actions.
 """
+
+
+def _get_action_names(device_definition: dict) -> list[str]:
+    """Return supported action names from a registry definition."""
+    actions = device_definition.get("actions", [])
+
+    if isinstance(actions, dict):
+        return list(actions.keys())
+
+    return list(actions)
+
+
+def _validate_interpreted_command(result: IntentResponse) -> IntentResponse:
+    """Validate the AI's command against the current database and registry."""
+    if result.status != "complete":
+        return result
+
+    command = result.command
+
+    device = next(
+        (
+            item
+            for item in list_devices()
+            if item["device_id"] == command.device_id
+        ),
+        None,
+    )
+
+    if device is None:
+        raise ValueError(
+            f"AI selected a device that is not in the home: "
+            f"{command.device_id}"
+        )
+
+    definition = get_device_type(device["type"])
+
+    if definition is None:
+        raise ValueError(
+            f"Unsupported device type: {device['type']}"
+        )
+
+    supported_actions = _get_action_names(definition)
+
+    if command.action not in supported_actions:
+        raise ValueError(
+            f"Action '{command.action}' is not supported by "
+            f"device '{device['name']}'"
+        )
+
+    # Validate common numeric action values.
+    value = command.value
+    action = command.action
+    device_type = device["type"]
+
+    if action == "turn_off" and value is not None:
+        raise ValueError("turn_off must have value=null")
+
+    if action == "set_brightness":
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 1 <= value <= 100
+        ):
+            raise ValueError(
+                "Brightness must be an integer from 1 to 100"
+            )
+
+    elif action == "set_speed" and device_type == "fan":
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 1 <= value <= 5
+        ):
+            raise ValueError(
+                "Fan speed must be an integer from 1 to 5"
+            )
+
+    elif action == "set_temperature":
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("Temperature must be numeric")
+
+        if device_type == "air_conditioner" and not 16 <= value <= 30:
+            raise ValueError(
+                "Air-conditioner temperature must be from 16 to 30"
+            )
+
+        if device_type == "refrigerator" and not -5 <= value <= 10:
+            raise ValueError(
+                "Refrigerator temperature must be from -5 to 10"
+            )
+
+    elif action == "set_position":
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 0 <= value <= 100
+        ):
+            raise ValueError(
+                "Position must be an integer from 0 to 100"
+            )
+
+    elif action == "set_volume":
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 0 <= value <= 100
+        ):
+            raise ValueError(
+                "Volume must be an integer from 0 to 100"
+            )
+
+    elif action == "set_mode":
+        if value not in {"cool", "heat", "dry", "fan", "auto"}:
+            raise ValueError("Invalid air-conditioner mode")
+
+    elif action == "set_fan_speed":
+        if value not in {"low", "medium", "high", "auto"}:
+            raise ValueError("Invalid air-conditioner fan speed")
+
+    return result
 
 
 def interpret_command(command: str) -> IntentResponse:
-    device_states = """
-Living Room:
+    # Fetch current inventory and state from SQLite on every request.
+    devices = list_devices()
 
-- living_room_ceiling_light_1:
-    name: Living Room Ceiling Light 1
-    room: Living Room
-    type: Light
-    status: ON
-    brightness: 85
+    inventory = []
 
-- living_room_ceiling_light_2:
-    name: Living Room Ceiling Light 2
-    room: Living Room
-    type: Light
-    status: OFF
-    brightness: 0
+    for device in devices:
+        definition = get_device_type(device["type"])
 
-- living_room_floor_lamp_1:
-    name: Living Room Floor Lamp 1
-    room: Living Room
-    type: Light
-    status: ON
-    brightness: 60
+        if definition is None:
+            continue
 
-- living_room_floor_lamp_2:
-    name: Living Room Floor Lamp 2
-    room: Living Room
-    type: Light
-    status: OFF
-    brightness: 0
-
-- living_room_table_lamp_1:
-    name: Living Room Table Lamp 1
-    room: Living Room
-    type: Light
-    status: ON
-    brightness: 40
-
-- living_room_table_lamp_2:
-    name: Living Room Table Lamp 2
-    room: Living Room
-    type: Light
-    status: OFF
-    brightness: 0
-
-
-Bedroom:
-
-- bedroom_ceiling_light_1:
-    name: Bedroom Ceiling Light 1
-    room: Bedroom
-    type: Light
-    status: OFF
-    brightness: 0
-
-- bedroom_ceiling_light_2:
-    name: Bedroom Ceiling Light 2
-    room: Bedroom
-    type: Light
-    status: OFF
-    brightness: 0
-
-- bedroom_bedside_lamp_1:
-    name: Bedroom Bedside Lamp 1
-    room: Bedroom
-    type: Light
-    status: ON
-    brightness: 50
-
-- bedroom_bedside_lamp_2:
-    name: Bedroom Bedside Lamp 2
-    room: Bedroom
-    type: Light
-    status: OFF
-    brightness: 0
-
-- bedroom_floor_lamp_1:
-    name: Bedroom Floor Lamp 1
-    room: Bedroom
-    type: Light
-    status: OFF
-    brightness: 0
-
-- bedroom_floor_lamp_2:
-    name: Bedroom Floor Lamp 2
-    room: Bedroom
-    type: Light
-    status: OFF
-    brightness: 0
-
-- bedroom_fan_1:
-    name: Bedroom Fan 1
-    room: Bedroom
-    type: Fan
-    status: ON
-    speed: 3
-
-- bedroom_fan_2:
-    name: Bedroom Fan 2
-    room: Bedroom
-    type: Fan
-    status: OFF
-    speed: 0
-"""
+        inventory.append({
+            "device_id": device["device_id"],
+            "name": device["name"],
+            "room": device["room_name"],
+            "type": device["type"],
+            "supported_actions": _get_action_names(definition),
+            "state": device["state"],
+        })
 
     prompt = f"""
 {SYSTEM_PROMPT}
 
-Current device states:
-{device_states}
+Current home inventory:
+{json.dumps(inventory, indent=2, ensure_ascii=False)}
 
 User command:
 {command}
@@ -242,4 +234,4 @@ User command:
 
     result = structured_llm.invoke(prompt)
 
-    return result
+    return _validate_interpreted_command(result)

@@ -14,3 +14,9 @@ __pycache__/
 
 # Local MQTT broker and configuration files
 Backend/mqtt/
+
+# Local SQLite database and temporary files
+Backend/database/*.db
+Backend/database/*.db-journal
+Backend/database/*.db-wal
+Backend/database/*.db-shm
