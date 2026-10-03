@@ -11,3 +11,6 @@ __pycache__/
 # Environment variables and API keys
 .env
 .env.*
+
+# Local MQTT broker and configuration files
+Backend/mqtt/
