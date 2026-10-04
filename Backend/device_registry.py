@@ -1,4 +1,3 @@
-
 DEVICE_REGISTRY = {
     "light": {
         "display_name": "Smart Light",

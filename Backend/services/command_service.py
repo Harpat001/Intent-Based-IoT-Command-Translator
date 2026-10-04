@@ -1,4 +1,3 @@
-
 from services.home_service import get_device
 from device_registry import get_device_type
 from command_schema import IoTCommand

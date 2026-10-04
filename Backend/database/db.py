@@ -1,9 +1,7 @@
-
 import sqlite3
 from pathlib import Path
 
 
-# Resolve the Backend directory from this file's location.
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 DATABASE_DIR = BACKEND_DIR / "database"
