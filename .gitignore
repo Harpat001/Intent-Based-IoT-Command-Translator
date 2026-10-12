@@ -20,3 +20,5 @@ Backend/database/*.db
 Backend/database/*.db-journal
 Backend/database/*.db-wal
 Backend/database/*.db-shm
+.venv/
+Frontend/dist/
