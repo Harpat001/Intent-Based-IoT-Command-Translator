@@ -5,19 +5,19 @@ const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
 
 // [emoji, label, css-accent-var]
 const TYPES = {
-  light:              ["💡", "Smart Light",        "--c-light"],
-  fan:                ["🌀", "Smart Fan",           "--c-fan"],
-  air_conditioner:    ["❄️",  "Air Conditioner",    "--c-ac"],
+  light: ["💡", "Smart Light", "--c-light"],
+  fan: ["🌀", "Smart Fan", "--c-fan"],
+  air_conditioner: ["❄️", "Air Conditioner", "--c-ac"],
   temperature_sensor: ["🌡️", "Temperature Sensor", "--c-temp"],
-  humidity_sensor:    ["💧", "Humidity Sensor",     "--c-humidity"],
-  motion_sensor:      ["🏃", "Motion Sensor",       "--c-motion"],
-  camera:             ["📹", "Security Camera",     "--c-camera"],
-  door_lock:          ["🔒", "Door Lock",           "--c-lock"],
-  smart_curtains:     ["🪟", "Smart Curtains",      "--c-curtains"],
-  smart_tv:           ["📺", "Smart TV",            "--c-tv"],
-  speaker:            ["🔊", "Smart Speaker",       "--c-speaker"],
-  washing_machine:    ["🧺", "Washing Machine",     "--c-washer"],
-  refrigerator:       ["🧊", "Refrigerator",        "--c-fridge"],
+  humidity_sensor: ["💧", "Humidity Sensor", "--c-humidity"],
+  motion_sensor: ["🏃", "Motion Sensor", "--c-motion"],
+  camera: ["📹", "Security Camera", "--c-camera"],
+  door_lock: ["🔒", "Door Lock", "--c-lock"],
+  smart_curtains: ["🪟", "Smart Curtains", "--c-curtains"],
+  smart_tv: ["📺", "Smart TV", "--c-tv"],
+  speaker: ["🔊", "Smart Speaker", "--c-speaker"],
+  washing_machine: ["🧺", "Washing Machine", "--c-washer"],
+  refrigerator: ["🧊", "Refrigerator", "--c-fridge"],
 };
 
 const EXAMPLES = [
@@ -55,20 +55,20 @@ function describe(d) {
   const s = d.state || {};
   const on = s.power === "ON";
   switch (d.type) {
-    case "light":             return { on, text: on ? `${s.brightness ?? 0}% brightness` : "Off", level: on ? s.brightness : 0 };
-    case "fan":               return { on, text: on ? `Speed ${s.speed} of 5` : "Off", level: on ? (s.speed / 5) * 100 : 0 };
-    case "air_conditioner":   return { on, text: on ? `${s.target_temperature}°C · ${s.mode} · fan ${s.fan_speed}` : "Off", level: on ? ((s.target_temperature - 16) / 14) * 100 : 0 };
-    case "temperature_sensor":return { on: true,  text: `${s.temperature}°${s.unit}`, level: null };
-    case "humidity_sensor":   return { on: true,  text: `${s.humidity}${s.unit}`, level: s.humidity };
-    case "motion_sensor":     return { on: !!s.motion_detected, text: s.motion_detected ? "Motion detected" : "No motion", level: null };
-    case "camera":            return { on: !!s.streaming, text: s.streaming ? "Streaming live" : "Idle", level: null };
-    case "door_lock":         return { on: s.lock_state === "UNLOCKED", text: s.lock_state === "LOCKED" ? "Locked" : "Unlocked", level: null };
-    case "smart_curtains":    return { on: s.position > 0, text: s.position > 0 ? `${s.position}% open` : "Closed", level: s.position };
+    case "light": return { on, text: on ? `${s.brightness ?? 0}% brightness` : "Off", level: on ? s.brightness : 0 };
+    case "fan": return { on, text: on ? `Speed ${s.speed} of 5` : "Off", level: on ? (s.speed / 5) * 100 : 0 };
+    case "air_conditioner": return { on, text: on ? `${s.target_temperature}°C · ${s.mode} · fan ${s.fan_speed}` : "Off", level: on ? ((s.target_temperature - 16) / 14) * 100 : 0 };
+    case "temperature_sensor": return { on: true, text: `${s.temperature}°${s.unit}`, level: null };
+    case "humidity_sensor": return { on: true, text: `${s.humidity}${s.unit}`, level: s.humidity };
+    case "motion_sensor": return { on: !!s.motion_detected, text: s.motion_detected ? "Motion detected" : "No motion", level: null };
+    case "camera": return { on: !!s.streaming, text: s.streaming ? "Streaming live" : "Idle", level: null };
+    case "door_lock": return { on: s.lock_state === "UNLOCKED", text: s.lock_state === "LOCKED" ? "Locked" : "Unlocked", level: null };
+    case "smart_curtains": return { on: s.position > 0, text: s.position > 0 ? `${s.position}% open` : "Closed", level: s.position };
     case "smart_tv":
-    case "speaker":           return { on, text: on ? (s.muted ? "Muted" : `Volume ${s.volume}%`) : "Off", level: on ? s.volume : 0 };
-    case "washing_machine":   return { on: s.cycle_status === "running", text: `Cycle ${s.cycle_status}`, level: null };
-    case "refrigerator":      return { on: true, text: `${s.target_temperature}°C target`, level: null };
-    default:                  return { on, text: on ? "On" : "Off", level: null };
+    case "speaker": return { on, text: on ? (s.muted ? "Muted" : `Volume ${s.volume}%`) : "Off", level: on ? s.volume : 0 };
+    case "washing_machine": return { on: s.cycle_status === "running", text: `Cycle ${s.cycle_status}`, level: null };
+    case "refrigerator": return { on: true, text: `${s.target_temperature}°C target`, level: null };
+    default: return { on, text: on ? "On" : "Off", level: null };
   }
 }
 
@@ -78,13 +78,13 @@ function quickCommand(d) {
   switch (d.type) {
     case "temperature_sensor":
     case "humidity_sensor":
-    case "motion_sensor":   return `Read the ${n}`;
-    case "door_lock":       return `${s.lock_state === "LOCKED" ? "Unlock" : "Lock"} the ${n}`;
-    case "camera":          return `${s.streaming ? "Stop" : "Start"} streaming on the ${n}`;
-    case "smart_curtains":  return `${s.position > 0 ? "Close" : "Open"} the ${n}`;
+    case "motion_sensor": return `Read the ${n}`;
+    case "door_lock": return `${s.lock_state === "LOCKED" ? "Unlock" : "Lock"} the ${n}`;
+    case "camera": return `${s.streaming ? "Stop" : "Start"} streaming on the ${n}`;
+    case "smart_curtains": return `${s.position > 0 ? "Close" : "Open"} the ${n}`;
     case "washing_machine": return `${s.cycle_status === "running" ? "Stop" : "Start"} the ${n}`;
-    case "refrigerator":    return `Set the ${n} to 4 degrees`;
-    default:                return `Turn ${s.power === "ON" ? "off" : "on"} the ${n}`;
+    case "refrigerator": return `Set the ${n} to 4 degrees`;
+    default: return `Turn ${s.power === "ON" ? "off" : "on"} the ${n}`;
   }
 }
 
@@ -99,8 +99,8 @@ function useTilt() {
     if (!el) return;
     const onMove = (e) => {
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width  - 0.5;
-      const y = (e.clientY - r.top)  / r.height - 0.5;
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
       el.style.setProperty("--tx", `${-y * 9}deg`);
       el.style.setProperty("--ty", `${x * 9}deg`);
       el.style.setProperty("--sx", `${(x + 0.5) * 100}%`);
@@ -289,17 +289,17 @@ function Dial({ devices, describe, onPick }) {
     <figure className="dial" aria-label={`${on} of ${devices.length} devices on`}>
       <svg viewBox="0 0 320 320">
         <circle cx="160" cy="160" r="118" className="ring" />
-        <circle cx="160" cy="160" r="84"  className="ring thin" />
+        <circle cx="160" cy="160" r="84" className="ring thin" />
         {devices.map((d, i) => {
           const a = (i / n) * Math.PI * 2 - Math.PI / 2;
           const lit = describe(d).on;
-          const [,, cv] = TYPES[d.type] || ["", "", "--warm"];
+          const [, , cv] = TYPES[d.type] || ["", "", "--warm"];
           return (
             <g key={d.device_id} transform={`translate(${160 + 118 * Math.cos(a)} ${160 + 118 * Math.sin(a)})`}>
               <circle r="9" tabIndex="0" role="button" aria-label={`${d.name}: ${describe(d).text}`}
                 className={`node ${lit ? "node-on" : ""}`}
                 style={lit ? { fill: `var(${cv})`, stroke: "none", filter: `drop-shadow(0 0 8px var(${cv}))`, animationDelay: `${300 + i * 70}ms` }
-                            : { animationDelay: `${300 + i * 70}ms` }}
+                  : { animationDelay: `${300 + i * 70}ms` }}
                 onClick={() => onPick(d)} onKeyDown={(e) => e.key === "Enter" && onPick(d)}>
                 <title>{d.name} · {describe(d).text}</title>
               </circle>
@@ -371,11 +371,11 @@ function LogEntry({ l, openLog, setOpenLog }) {
 }
 
 const PIPELINE_STEPS = [
-  { icon: "🗣️", label: "You speak or type",  desc: "Natural language input" },
+  { icon: "🗣️", label: "You speak or type", desc: "Natural language input" },
   { icon: "🧠", label: "LangChain + Gemini", desc: "Intent understanding" },
-  { icon: "✅", label: "Validated JSON",     desc: "Schema-checked payload" },
-  { icon: "📡", label: "MQTT publish",        desc: "IoT message broker" },
-  { icon: "🏠", label: "Device updates",      desc: "Real-time state change" },
+  { icon: "✅", label: "Validated JSON", desc: "Schema-checked payload" },
+  { icon: "📡", label: "MQTT publish", desc: "IoT message broker" },
+  { icon: "🏠", label: "Device updates", desc: "Real-time state change" },
 ];
 
 function Pipeline() {
@@ -400,7 +400,7 @@ function Pipeline() {
   );
 }
 
-function DeviceCard({ device, flash, onQuick, onDelete }) {
+function DeviceCard({ device, flash, onQuick, onRename, onDelete }) {
   const [icon, label, colorVar] = TYPES[device.type] || ["🔧", device.type, "--warm"];
   const info = describe(device);
   const ref = useTilt();
@@ -411,11 +411,18 @@ function DeviceCard({ device, flash, onQuick, onDelete }) {
       <div className="card-holo" aria-hidden="true" />
       <div className="card-top">
         <span className={`device-icon anim-${device.type}`} style={{ "--lvl": (info.level ?? 50) / 100 }}>{icon}</span>
-        <button className="del" onClick={onDelete} title="Delete device" aria-label={`Delete ${device.name}`}>
-          <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M2 2l8 8M10 2l-8 8" />
-          </svg>
-        </button>
+        <div className="device-actions">
+          <button className="del edit-action" onClick={onRename} title="Rename device" aria-label={`Rename ${device.name}`}>
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7.8 2.1l2.1 2.1M2 10l2.5-.5 5.8-5.8a1.5 1.5 0 0 0-2.1-2.1L2.4 7.4 2 10z" />
+            </svg>
+          </button>
+          <button className="del" onClick={onDelete} title="Delete device" aria-label={`Delete ${device.name}`}>
+            <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M2 2l8 8M10 2l-8 8" />
+            </svg>
+          </button>
+        </div>
       </div>
       <h3>{device.name}</h3>
       <p className="card-type">{label}</p>
@@ -488,7 +495,7 @@ function Wave() {
           raf = requestAnimationFrame(loop);
         };
         loop();
-      } catch {}
+      } catch { }
     })();
     return () => { dead = true; cancelAnimationFrame(raf); stream?.getTracks().forEach((t) => t.stop()); ctx?.close(); };
   }, []);
@@ -503,8 +510,8 @@ function Palette({ items, onRun, onClose }) {
   const onKey = (e) => {
     if (e.key === "Escape") onClose();
     if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, list.length - 1)); }
-    if (e.key === "ArrowUp")   { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
-    if (e.key === "Enter")     { e.preventDefault(); go(list[i] || q.trim()); }
+    if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
+    if (e.key === "Enter") { e.preventDefault(); go(list[i] || q.trim()); }
   };
   return (
     <div className="overlay palette-wrap" onClick={onClose}>
@@ -544,30 +551,31 @@ function Palette({ items, onRun, onClose }) {
 /* ─── Main App ───────────────────────────────────────────────────────────── */
 
 export default function App() {
-  const [devices,    setDevices]    = useState([]);
-  const [rooms,      setRooms]      = useState([]);
-  const [online,     setOnline]     = useState(true);
-  const [loaded,     setLoaded]     = useState(false);
-  const [flash,      setFlash]      = useState({});
+  const [devices, setDevices] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [online, setOnline] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const [flash, setFlash] = useState({});
   const [roomFilter, setRoomFilter] = useState("all");
-  const [query,      setQuery]      = useState("");
-  const [theme,      setTheme]      = useState(() => document.documentElement.dataset.theme || "dark");
-  const [command,    setCommand]    = useState("");
-  const [busy,       setBusy]       = useState(false);
-  const [pending,    setPending]    = useState(null);
-  const [toast,      setToast]      = useState(null);
-  const [listening,  setListening]  = useState(false);
-  const [modal,      setModal]      = useState(null);
-  const [form,       setForm]       = useState({ name: "", type: "light", room_id: "" });
-  const [openLog,    setOpenLog]    = useState(null);
-  const [log,        setLog]        = useState(() => { try { return JSON.parse(localStorage.getItem("iot-log")) || []; } catch { return []; } });
-  const [palette,    setPalette]    = useState(false);
-  const [reply,      setReply]      = useState("");
-  const [ind,        setInd]        = useState(null);
-  const [confetti,   setConfetti]   = useState(false);
-  const prev     = useRef({});
+  const [query, setQuery] = useState("");
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "dark");
+  const [command, setCommand] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [listening, setListening] = useState(false);
+  const [modal, setModal] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [form, setForm] = useState({ name: "", type: "light", room_id: "" });
+  const [openLog, setOpenLog] = useState(null);
+  const [log, setLog] = useState(() => { try { return JSON.parse(localStorage.getItem("iot-log")) || []; } catch { return []; } });
+  const [palette, setPalette] = useState(false);
+  const [reply, setReply] = useState("");
+  const [ind, setInd] = useState(null);
+  const [confetti, setConfetti] = useState(false);
+  const prev = useRef({});
   const inputRef = useRef(null);
-  const tabsRef  = useRef(null);
+  const tabsRef = useRef(null);
 
   useLayoutEffect(() => {
     const el = tabsRef.current?.querySelector(".tab.on");
@@ -583,8 +591,8 @@ export default function App() {
   const notify = (message, kind = "ok") => setToast({ message, kind, id: Date.now() });
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 3500); return () => clearTimeout(t); }, [toast]);
-  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem("iot-theme", theme); } catch {} }, [theme]);
-  useEffect(() => { try { localStorage.setItem("iot-log", JSON.stringify(log.slice(0, 25))); } catch {} }, [log]);
+  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem("iot-theme", theme); } catch { } }, [theme]);
+  useEffect(() => { try { localStorage.setItem("iot-log", JSON.stringify(log.slice(0, 25))); } catch { } }, [log]);
 
   const refresh = useCallback(async () => {
     try {
@@ -643,7 +651,7 @@ export default function App() {
     if (!SR) return notify("Voice input isn't supported in this browser. Try Chrome.", "error");
     const rec = new SR(); rec.lang = "en-IN";
     rec.onstart = () => setListening(true);
-    rec.onend   = () => setListening(false);
+    rec.onend = () => setListening(false);
     rec.onerror = () => setListening(false);
     rec.onresult = (e) => setCommand(e.results[0][0].transcript);
     rec.start();
@@ -651,15 +659,42 @@ export default function App() {
 
   const submitModal = async (event) => {
     event.preventDefault();
+    const name = form.name.trim();
+    if (!name) return notify("Name cannot be empty", "error");
     try {
       if (modal === "room") {
-        await api("/rooms", { method: "POST", body: JSON.stringify({ name: form.name }) });
+        await api("/rooms", { method: "POST", body: JSON.stringify({ name }) });
         notify("Room added");
-      } else {
-        await api("/devices", { method: "POST", body: JSON.stringify({ name: form.name, type: form.type, room_id: form.room_id || rooms[0]?.room_id }) });
+      } else if (modal === "device") {
+        await api("/devices", { method: "POST", body: JSON.stringify({ name, type: form.type, room_id: form.room_id || rooms[0]?.room_id }) });
         notify("Device added");
+      } else if (modal === "rename-device") {
+        await api(`/devices/${editTarget.device_id}`, { method: "PATCH", body: JSON.stringify({ name }) });
+        notify("Device renamed");
+      } else if (modal === "rename-room") {
+        await api(`/rooms/${editTarget.room_id}`, { method: "PATCH", body: JSON.stringify({ name }) });
+        if (roomFilter === editTarget.room_id) setRoomFilter(editTarget.room_id);
+        notify("Room renamed");
       }
-      setModal(null); setForm({ name: "", type: "light", room_id: "" }); refresh();
+      setModal(null); setEditTarget(null); setForm({ name: "", type: "light", room_id: "" }); await refresh();
+    } catch (err) { notify(err.message, "error"); }
+  };
+
+  const openRenameDevice = (device) => {
+    setEditTarget(device); setForm({ name: device.name, type: device.type, room_id: device.room_id }); setModal("rename-device");
+  };
+
+  const openRenameRoom = (room) => {
+    setEditTarget(room); setForm({ name: room.name, type: "light", room_id: "" }); setModal("rename-room");
+  };
+
+  const removeRoom = async (room) => {
+    if (room.device_count > 0) return notify("Move or delete this room's devices before deleting the room.", "error");
+    if (!window.confirm(`Delete the empty room "${room.name}"?`)) return;
+    try {
+      await api(`/rooms/${room.room_id}`, { method: "DELETE" });
+      if (roomFilter === room.room_id) setRoomFilter("all");
+      notify("Room deleted"); await refresh();
     } catch (err) { notify(err.message, "error"); }
   };
 
@@ -675,15 +710,16 @@ export default function App() {
   }, [devices, roomFilter, query]);
 
   const grouped = useMemo(() => {
-    const map = {};
-    visible.forEach((d) => (map[d.room_name] = [...(map[d.room_name] || []), d]));
-    return Object.entries(map);
-  }, [visible]);
+    return rooms
+      .filter((room) => roomFilter === "all" || room.room_id === roomFilter)
+      .map((room) => [room.name, visible.filter((device) => device.room_id === room.room_id), room])
+      .filter(([, list]) => !query.trim() || list.length > 0);
+  }, [rooms, visible, roomFilter, query]);
 
-  const litDevices  = devices.filter((d) => describe(d).on);
+  const litDevices = devices.filter((d) => describe(d).on);
   const activeCount = litDevices.length;
-  const warmN       = litDevices.filter((d) => WARM_TYPES.has(d.type)).length;
-  const coolN       = activeCount - warmN;
+  const warmN = litDevices.filter((d) => WARM_TYPES.has(d.type)).length;
+  const coolN = activeCount - warmN;
 
   return (
     <div className="app"
@@ -725,6 +761,7 @@ export default function App() {
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M8 3v10M3 8h10" />
             </svg>
+            Add New Device
           </button>
           <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title="Toggle theme" aria-label="Toggle theme">
             {theme === "dark" ? (
@@ -804,10 +841,10 @@ export default function App() {
 
         {/* ── Stats ── */}
         <section className="stats">
-          <Stat value={devices.length}                                    label="Devices"        icon="🔌" max={20}  colorVar="--c-fan"    trend={[4, 6, 8, 7, 10, 12, 13]} />
-          <Stat value={activeCount}                                        label="Active now"     icon="⚡" max={devices.length || 1} colorVar="--c-light"  trend={[1, 3, 2, 5, 4, 6, activeCount]} />
-          <Stat value={rooms.length}                                       label="Rooms"          icon="🛋️" max={10}  colorVar="--c-lock"   trend={[2, 3, 3, 4, 4, 5, 5]} />
-          <Stat value={log.filter((l) => l.status === "published").length} label="Commands sent"  icon="📨" max={50}  colorVar="--c-motion" trend={[2, 5, 8, 12, 18, 24, 30]} />
+          <Stat value={devices.length} label="Devices" icon="🔌" max={20} colorVar="--c-fan" trend={[4, 6, 8, 7, 10, 12, 13]} />
+          <Stat value={activeCount} label="Active now" icon="⚡" max={devices.length || 1} colorVar="--c-light" trend={[1, 3, 2, 5, 4, 6, activeCount]} />
+          <Stat value={rooms.length} label="Rooms" icon="🛋️" max={10} colorVar="--c-lock" trend={[2, 3, 3, 4, 4, 5, 5]} />
+          <Stat value={log.filter((l) => l.status === "published").length} label="Commands sent" icon="📨" max={50} colorVar="--c-motion" trend={[2, 5, 8, 12, 18, 24, 30]} />
         </section>
 
         {/* ── Device Grid + Activity ── */}
@@ -830,7 +867,7 @@ export default function App() {
 
             {!loaded && (
               <div className="grid">
-                {[1,2,3,4,5,6].map((i) => <div key={i} className="card skeleton" style={{ animationDelay: `${i * 70}ms` }} />)}
+                {[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="card skeleton" style={{ animationDelay: `${i * 70}ms` }} />)}
               </div>
             )}
             {loaded && !online && devices.length === 0 && (
@@ -848,19 +885,25 @@ export default function App() {
                 <button className="primary" onClick={() => setModal("device")}>Add device</button>
               </div>
             )}
-            {grouped.map(([room, list]) => (
-              <div key={room} className="room">
+            {grouped.map(([room, list, roomData]) => (
+              <div key={roomData.room_id} className="room">
                 <div className="room-head">
                   <Photo src={roomImg(room)} className="room-img" />
-                  <h2>{room}<small>{list.length} device{list.length > 1 ? "s" : ""}</small></h2>
+                  <h2>{room}<small>{list.length} device{list.length !== 1 ? "s" : ""}</small></h2>
+                  <div className="room-actions">
+                    <button className="room-action" onClick={() => openRenameRoom(roomData)} title={`Rename ${room}`} aria-label={`Rename ${room}`}>Rename</button>
+                    <button className="room-action room-delete" onClick={() => removeRoom(roomData)} title={`Delete ${room}`} aria-label={`Delete ${room}`}>Delete</button>
+                  </div>
                 </div>
-                <div className="grid">
-                  {list.map((d) => (
-                    <DeviceCard key={d.device_id} device={d} flash={flash[d.device_id]}
-                      onQuick={() => { setCommand(quickCommand(d)); inputRef.current?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                      onDelete={() => removeDevice(d)} />
-                  ))}
-                </div>
+                {list.length > 0 ? (
+                  <div className="grid">
+                    {list.map((d) => (
+                      <DeviceCard key={d.device_id} device={d} flash={flash[d.device_id]}
+                        onQuick={() => { setCommand(quickCommand(d)); inputRef.current?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                        onRename={() => openRenameDevice(d)} onDelete={() => removeDevice(d)} />
+                    ))}
+                  </div>
+                ) : <p className="muted">No devices in this room yet.</p>}
               </div>
             ))}
           </section>
@@ -891,7 +934,7 @@ export default function App() {
       {modal && (
         <div className="overlay" onClick={() => setModal(null)}>
           <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submitModal}>
-            <h3>{modal === "room" ? "Add a room" : "Add a device"}</h3>
+            <h3>{modal === "room" ? "Add a room" : modal === "device" ? "Add a device" : modal === "rename-device" ? "Rename device" : "Rename room"}</h3>
             <label>
               Name
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -914,8 +957,8 @@ export default function App() {
               </>
             )}
             <div className="modal-actions">
-              <button type="button" className="ghost-btn" onClick={() => setModal(null)}>Cancel</button>
-              <button className="primary">Add</button>
+              <button type="button" className="ghost-btn" onClick={() => { setModal(null); setEditTarget(null); }}>Cancel</button>
+              <button className="primary">{modal === "rename-device" || modal === "rename-room" ? "Save" : "Add"}</button>
             </div>
           </form>
         </div>

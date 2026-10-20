@@ -105,6 +105,22 @@
   --c-fridge:   #98d8f0;
 }
 
+/* Match native form controls to the active theme */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Keep dropdown options readable in both themes */
+select,
+select option {
+  background-color: var(--bg-2);
+  color: var(--text);
+}
+
 /* ─── Reset & Base ──────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -838,3 +854,11 @@ h1, h2, h3, p, figure { margin: 0; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Minimal controls for renaming and deleting devices/rooms */
+.device-actions { display: flex; gap: 3px; }
+.del.edit-action:hover { background: color-mix(in srgb, var(--warm) 16%, transparent); color: var(--warm); }
+.room-actions { position: absolute; top: 14px; right: 14px; z-index: 2; display: flex; gap: 6px; }
+.room-action { padding: 6px 10px; border: 1px solid rgba(244,239,227,.28); border-radius: 9px; color: #f4efe3; background: rgba(10,15,22,.48); font-size: 11px; backdrop-filter: blur(8px); transition: background .2s, border-color .2s; }
+.room-action:hover { background: rgba(10,15,22,.78); border-color: rgba(244,239,227,.55); }
+.room-delete:hover { color: #ff9b91; border-color: rgba(255,155,145,.65); }
